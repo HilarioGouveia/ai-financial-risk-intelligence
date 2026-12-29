@@ -1,0 +1,21 @@
+[project]
+name = "ai-financial-risk-intelligence"
+version = "0.1.0"
+description = "Workspace modular de risco de credito e deteccao de fraudes"
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["projects/credit-risk", "projects/fraud-detection"]
+
+[tool.uv]
+package = false
+
+constraint-dependencies = ["numba>=0.59,<1", "llvmlite>=0.42,<1"]
+
+[dependency-groups]
+dev = ["pytest>=8.0.0", "ruff>=0.3.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

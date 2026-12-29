@@ -1,0 +1,9 @@
+{
+  "policy_id": "credit-demo-policy",
+  "policy_version": "0.1.0",
+  "approval_max_pd": 0.10,
+  "review_max_pd": 0.35,
+  "max_loan_to_annual_income": 0.40,
+  "manual_review_if_previous_default": true,
+  "description": "Politica exclusivamente demonstrativa; nao usar em concessao real de credito."
+}
