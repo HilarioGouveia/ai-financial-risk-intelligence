@@ -47,8 +47,8 @@ jobs:
         run: uv python install 3.11
       - name: Sync locked dependencies
         run: uv sync --frozen
-      - name: Run all Credit Risk tests
-        run: uv run --frozen python -m pytest -q tests/ --junitxml=pytest-results.xml
+      - name: Run Credit Risk tests (without E2E)
+        run: uv run --frozen python -m pytest -q tests/ --ignore=tests/integration --junitxml=pytest-results.xml
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v7

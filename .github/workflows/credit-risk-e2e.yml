@@ -1,0 +1,40 @@
+name: Credit Risk E2E
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Credit Risk E2E Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: projects/credit-risk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          python-version: "3.11"
+
+      - name: Install Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Verify model artifact
+        run: |
+          test -f artifacts/t05/t05_calibrated_pipeline.joblib
+
+      - name: Run E2E tests
+        run: |
+          uv run --frozen python -m pytest -q tests/integration/
