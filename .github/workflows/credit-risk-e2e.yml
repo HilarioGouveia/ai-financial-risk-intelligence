@@ -1,4 +1,4 @@
-name: Credit Risk E2E
+name: Credit Risk E2E (T05 real model)
 
 on:
   workflow_dispatch:
@@ -6,35 +6,80 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: credit-risk-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   e2e:
-    name: Credit Risk E2E Tests
+    name: E2E with verified T05 artifact
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: projects/credit-risk
-
+    env:
+      UV_LINK_MODE: copy
+      PYTHONUNBUFFERED: '1'
+      MODEL_RELEASE_TAG: model-credit-risk-v0.1.0
+      MODEL_FILENAME: t05_calibrated_pipeline.joblib
+      MODEL_SHA256: ${{ vars.T05_MODEL_SHA256 }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: latest-known
+          require-checksums: true
+          python-version: '3.11'
           enable-cache: true
-          python-version: "3.11"
+          cache-dependency-glob: '**/uv.lock'
 
       - name: Install Python
         run: uv python install 3.11
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         run: uv sync --frozen
 
-      - name: Verify model artifact
+      - name: Validate expected model hash
+        shell: bash
         run: |
-          test -f artifacts/t05/t05_calibrated_pipeline.joblib
+          set -euo pipefail
+          if [[ ! "$MODEL_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo 'Repository variable T05_MODEL_SHA256 must contain 64 hexadecimal characters.' >&2
+            exit 1
+          fi
 
-      - name: Run E2E tests
+      - name: Download T05 from pinned GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          uv run --frozen python -m pytest -q tests/integration/
+          set -euo pipefail
+          mkdir -p artifacts/t05
+          gh release download "$MODEL_RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "$MODEL_FILENAME" \
+            --dir artifacts/t05
+          test -s "artifacts/t05/$MODEL_FILENAME"
+
+      - name: Verify SHA-256 before loading model
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' "${MODEL_SHA256,,}" "artifacts/t05/$MODEL_FILENAME" | sha256sum --check --status
+          echo 'T05 model checksum verified.'
+
+      - name: Run E2E integration tests
+        run: uv run --frozen python -m pytest -q tests/integration/ --junitxml=e2e-results.xml
+
+      - name: Upload JUnit test report only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: credit-risk-e2e-results
+          path: projects/credit-risk/e2e-results.xml
+          if-no-files-found: warn
+          retention-days: 14
