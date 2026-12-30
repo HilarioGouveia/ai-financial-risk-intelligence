@@ -1,78 +1,77 @@
 # AI Credit Decisioning Copilot
 
-**MVP de análise de risco de crédito com Machine Learning, probabilidades calibradas, motor de políticas e explicabilidade SHAP.**
+**MVP 1 do AI Financial Risk Intelligence** | Credit Risk • Machine Learning • FastAPI • Streamlit • Explainable AI
 
-> **Status:** MVP demonstrativo validado localmente. Não é um sistema homologado para concessão de crédito e não deve ser utilizado com dados pessoais reais sem controles adicionais.
+> **Status: MVP funcional e validado localmente.** Solução demonstrativa, não homologada para concessão real de crédito. Todas as recomendações exigem revisão humana.
 
 ## Visão geral
 
-O **AI Credit Decisioning Copilot** transforma um estudo de risco de crédito em uma aplicação de ponta a ponta. Um analista preenche os dados de uma solicitação no Streamlit, que consulta uma API FastAPI para obter a probabilidade estimada de inadimplência, uma recomendação de política e as contribuições SHAP da árvore de decisão.
+O AI Credit Decisioning Copilot transforma um projeto de estudo de risco de crédito em uma aplicação de ponta a ponta. A interface Streamlit envia os dados de uma solicitação a uma API FastAPI, que disponibiliza três capacidades independentes:
 
-O projeto mantém separadas três responsabilidades:
+1. **Credit Scoring:** probabilidade estimada de inadimplência com modelo calibrado.
+2. **Credit Decision Engine:** recomendações geradas por políticas demonstrativas configuráveis.
+3. **Explainable AI:** contribuições SHAP para a árvore de decisão original.
 
-- **Credit Scoring:** estima a probabilidade de inadimplência com um modelo calibrado.
-- **Credit Decision Engine:** aplica regras demonstrativas, versionadas e determinísticas.
-- **Explainable AI:** explica a previsão da árvore base, sem atribuir à calibração ou às regras efeitos que não possuem.
+O dashboard **não executa treinamento** e **não carrega o modelo diretamente**: consome os endpoints HTTP locais.
 
-**Nenhuma recomendação equivale a uma decisão automática de crédito.** Todas exigem revisão humana.
+## Principais funcionalidades
 
-## Funcionalidades
-
-- Pipeline de dados em arquitetura **Medallion** (Bronze, Silver e Gold).
-- Pré-processamento com separação treino/teste e transformações ajustadas no treino.
-- Comparação de estratégias de desbalanceamento e seleção por validação cruzada.
-- **Decision Tree** com `class_weight="balanced"`, `max_depth=9` e `min_samples_leaf=10`.
-- Calibração de probabilidades por **Isotonic Regression**.
-- Serviço reutilizável de inferência e endpoints FastAPI.
-- Motor de decisão com políticas configuráveis em JSON.
-- Explicações locais com **SHAP** para a árvore base.
-- Dashboard Streamlit integrado à API, com formulário, score, recomendação e gráfico de contribuições.
-- Testes automatizados com Pytest.
+- Pipeline de dados com arquitetura Medallion: Bronze, Silver e Gold.
+- Pré-processamento com transformações ajustadas somente no treino.
+- Comparação de estratégias de desbalanceamento.
+- Seleção de hiperparâmetros por validação cruzada estratificada.
+- Modelo Decision Tree com `class_weight="balanced"`.
+- Calibração de probabilidades por Isotonic Regression.
+- Serviço reutilizável de inferência e API FastAPI.
+- Motor de decisão com políticas JSON versionadas.
+- Explicações SHAP locais para a árvore base.
+- Dashboard Streamlit integrado com formulário, score, recomendação e gráfico SHAP.
+- Suíte de testes unitários, de contrato e de integração E2E.
 
 ## Arquitetura
 
 ```mermaid
 flowchart TB
-    UI["Streamlit: formulário e resultados"] --> HTTP["FastAPI"]
-    HTTP --> SCORE["CreditScoringService"]
-    HTTP --> DECISION["CreditDecisionEngine"]
-    HTTP --> XAI["CreditExplanationService"]
-    SCORE --> MODEL["Pipeline T05: pré-processamento + árvore + calibração isotônica"]
-    DECISION --> POLICY["Política JSON demonstrativa"]
-    XAI --> TREE["SHAP da árvore base"]
-    MODEL -. "estimador base" .-> TREE
+    UI["Streamlit Dashboard"] --> API["FastAPI"]
+    API --> SCORE["Credit Scoring Service"]
+    API --> DECISION["Credit Decision Engine"]
+    API --> XAI["SHAP Explainability Service"]
+    SCORE --> CAL["Pipeline T05: pré-processamento + Decision Tree + Isotonic"]
+    DECISION --> POLICY["Políticas JSON demonstrativas"]
+    XAI --> TREE["Árvore base não calibrada"]
+    CAL -.-> TREE
     DATA["Bronze / Silver / Gold"] --> TRAIN["Treinamento e validação offline"]
-    TRAIN -. "artefato confiável" .-> MODEL
+    TRAIN -. "artefato Joblib" .-> CAL
 ```
 
-O treinamento é **offline**. O dashboard não treina nem carrega modelos diretamente: consulta a API local.
+**Separação essencial:** o score calibrado é usado para a classificação técnica e a recomendação. O SHAP explica a **árvore antes da calibração isotônica**. As justificativas das políticas são apresentadas separadamente.
 
-## Stack
+## Stack tecnológica
 
 | Camada | Tecnologias |
 |---|---|
 | Linguagem e ambiente | Python 3.11, uv |
 | Dados | Pandas, NumPy, PyArrow |
 | Machine Learning | Scikit-learn, imbalanced-learn |
-| Calibração | CalibratedClassifierCV / Isotonic Regression |
+| Calibração | CalibratedClassifierCV, Isotonic Regression |
 | Explicabilidade | SHAP |
 | Backend | FastAPI, Uvicorn, Pydantic |
 | Frontend | Streamlit |
 | Integração HTTP | HTTPX |
-| Testes | Pytest |
-| Artefatos | Joblib |
+| Testes | Pytest, TestClient, MockTransport |
+| Persistência do modelo | Joblib |
 
-## Estrutura relevante
+## Estrutura do projeto
 
 ```text
 ai-financial-risk-intelligence/
+├── README.md
 ├── pyproject.toml
 ├── uv.lock
 ├── projects/
 │   ├── credit-risk/
+│   │   ├── config/credit_policy_demo.json
 │   │   ├── data/
-│   │   ├── config/
-│   │   │   └── credit_policy_demo.json
 │   │   ├── src/
 │   │   │   ├── fase1_eda.py ... fase7_inferencia.py
 │   │   │   ├── credit_scoring_service.py
@@ -86,22 +85,19 @@ ai-financial-risk-intelligence/
 │   │   │   └── api_client.py
 │   │   ├── experiments/
 │   │   ├── tests/
-│   │   └── artifacts/
-│   │       └── t05/t05_calibrated_pipeline.joblib
-│   └── fraud-detection/       # evolução planejada
+│   │   │   └── integration/
+│   │   │       ├── test_e2e_credit.py
+│   │   │       └── test_dashboard_to_api.py
+│   │   └── artifacts/t05/t05_calibrated_pipeline.joblib
+│   └── fraud-detection/  # evolução planejada
 └── docs/
 ```
 
-O `uv.lock` e o artefato Joblib são gerados localmente; sua presença depende da preparação do ambiente e da execução do pipeline.
+> `uv.lock` e o modelo `.joblib` são gerados localmente. Artefatos treinados e datasets não precisam ser versionados no Git.
 
-## Pré-requisitos
+## Instalação e reprodução
 
-- Python **3.11**.
-- **uv** instalado.
-- Modelo calibrado T05 gerado localmente em `projects/credit-risk/artifacts/t05/t05_calibrated_pipeline.joblib`.
-- Porta **8000** disponível para FastAPI e uma porta local para Streamlit (normalmente 8501).
-
-## Instalação
+**Pré-requisitos:** Python 3.11, uv e modelo T05 gerado localmente.
 
 Na raiz do repositório:
 
@@ -110,18 +106,11 @@ uv python install 3.11
 uv sync --locked --all-packages --group dev
 ```
 
-> Caso ainda não exista `uv.lock`, execute `uv lock` antes de `uv sync`. Versione o lockfile após resolver as dependências.
+Se o `uv.lock` ainda não existir, execute `uv lock` antes de sincronizar. As dependências do Credit Risk devem incluir `fastapi`, `uvicorn`, `httpx`, `shap` e `streamlit`.
 
-Se estiver usando um checkout sem as dependências da interface e da explicabilidade declaradas no projeto Credit Risk:
+## Executar localmente
 
-```powershell
-cd projects/credit-risk
-uv add fastapi uvicorn httpx shap streamlit
-```
-
-## Execução local
-
-Abra **dois terminais** na pasta `projects/credit-risk`.
+Abra dois terminais PowerShell em `projects/credit-risk`.
 
 **Terminal 1: API completa**
 
@@ -129,8 +118,7 @@ Abra **dois terminais** na pasta `projects/credit-risk`.
 uv run uvicorn src.credit_explain_api:app --host 127.0.0.1 --port 8000
 ```
 
-- Documentação interativa: **http://127.0.0.1:8000/docs**
-- OpenAPI: **http://127.0.0.1:8000/openapi.json**
+Documentação OpenAPI: http://127.0.0.1:8000/docs
 
 **Terminal 2: Dashboard**
 
@@ -138,21 +126,21 @@ uv run uvicorn src.credit_explain_api:app --host 127.0.0.1 --port 8000
 uv run streamlit run dashboard/app.py
 ```
 
-Abra o endereço local exibido pelo Streamlit, normalmente **http://localhost:8501**. Clique em **Verificar conexão**, preencha o formulário com dados de demonstração e selecione **Analisar solicitação**.
+Acesse o endereço local exibido pelo Streamlit, normalmente http://localhost:8501. Clique em **Verificar conexão** e depois em **Analisar solicitação**, usando dados de demonstração.
 
-> Se sua versão local do `dashboard/app.py` ainda usar `from dashboard.api_client import ...` e apresentar `ModuleNotFoundError`, altere o import para `from api_client import CreditAPIClient, DashboardAPIError` ao executar o script com `streamlit run dashboard/app.py`.
+> Se o Streamlit apresentar `ModuleNotFoundError: No module named 'dashboard'`, utilize `from api_client import CreditAPIClient, DashboardAPIError` no `dashboard/app.py`.
 
 ## Endpoints
 
-| Método | Endpoint | Objetivo |
+| Método | Endpoint | Finalidade |
 |---|---|---|
-| GET | `/health` | Estado da API |
-| GET | `/model/info` | Identificador e status do modelo |
-| POST | `/credit/score` | Probabilidade calibrada e classificação técnica |
-| POST | `/credit/decision` | Recomendação e códigos das regras acionadas |
+| GET | `/health` | Disponibilidade do serviço |
+| GET | `/model/info` | Informações do modelo |
+| POST | `/credit/score` | Probabilidade calibrada e classificação |
+| POST | `/credit/decision` | Recomendação e regras acionadas |
 | POST | `/credit/explain?top_n=5` | Contribuições SHAP da árvore base |
 
-**Exemplo de entrada para os três endpoints POST:**
+Exemplo de payload para os endpoints POST:
 
 ```json
 {
@@ -169,13 +157,9 @@ Abra o endereço local exibido pelo Streamlit, normalmente **http://localhost:85
 }
 ```
 
-Os resultados dependem do artefato treinado. Não há valores de score fixos no código de demonstração.
+## Modelo e métricas experimentais
 
-## Avaliação do modelo
-
-A configuração candidata selecionada na T04 foi **Decision Tree + Class Weight**, com validação cruzada estratificada de cinco folds e seleção por PR-AUC. Na T05, a calibração isotônica foi selecionada por Brier Score de validação.
-
-**Resultados registrados nos experimentos locais:**
+O candidato selecionado na T04 foi **Decision Tree + Class Weight**, com `max_depth=9`, `min_samples_leaf=10`, validação cruzada estratificada de cinco folds e seleção por PR-AUC. A T05 selecionou **Isotonic Regression** pela métrica Brier Score em validação.
 
 | Experimento | Métrica | Resultado |
 |---|---|---:|
@@ -188,60 +172,76 @@ A configuração candidata selecionada na T04 foi **Decision Tree + Class Weight
 | T05, teste isotônico | Log Loss | 0,22584 |
 | T05, teste isotônico | PR-AUC | 0,84391 |
 
-**Interpretação:** são resultados experimentais apresentados durante o desenvolvimento, não benchmarks independentes nem garantias de desempenho futuro. O mesmo dataset foi utilizado em etapas anteriores; falta validação externa/temporal inédita.
+Esses resultados foram obtidos durante o desenvolvimento e **não representam validação externa inédita**. O dataset já havia sido explorado em experimentos anteriores; ainda é necessária avaliação com dados externos ou temporais.
 
-## Explicabilidade e políticas
+## Qualidade e testes
 
-O endpoint `/credit/explain` retorna duas probabilidades distintas:
+### ✅ Última execução local informada
 
-- `calibrated_probability_default`: probabilidade do pipeline T05.
-- `uncalibrated_tree_probability`: saída da árvore antes da calibração.
+| Suíte | Resultado | Observação |
+|---|---|---|
+| Integração E2E (`tests/integration/`) | **4 passed** | 4 warnings |
+| Suíte completa (`tests/`) | **49 passed** | 4 warnings |
 
-As contribuições SHAP são **aditivas no espaço da árvore original**, não no espaço da probabilidade calibrada. Elas não demonstram causalidade nem substituem justificativas legais ou regulatórias.
+Os testes de integração verificaram:
 
-A política JSON fornecida é **fictícia** e utiliza limiares demonstrativos:
+- Comunicação do cliente HTTP com a API FastAPI.
+- Scoring com o artefato real T05.
+- Recomendação do Decision Engine.
+- SHAP com o modelo real.
+- Consistência da probabilidade calibrada entre os três endpoints.
+- Rejeição de entradas inválidas e disponibilidade das rotas OpenAPI.
+- Ausência de dados brutos do solicitante nas respostas.
 
-| Probabilidade estimada | Recomendação demonstrativa |
+**Comandos de reprodução:**
+
+```powershell
+cd projects/credit-risk
+uv run python -m pytest -q tests/integration/
+uv run python -m pytest -q tests/
+```
+
+**Avisos conhecidos, não bloqueantes na execução informada:**
+
+1. `StarletteDeprecationWarning`: uso de `httpx` pelo `starlette.testclient`, com recomendação de migração para `httpx2`.
+2. Três `PendingDeprecationWarning` em `shap.plots.colors` relacionados a funções de configuração de cores do Matplotlib (`set_bad`, `set_over` e `set_under`).
+
+Esses avisos permanecem registrados como dívida técnica para revisão de dependências. **Os 49 testes passaram, mas isso não equivale a homologação para produção.**
+
+## Políticas e explicabilidade
+
+As políticas são **fictícias**, configuradas em `credit_policy_demo.json`:
+
+| Probabilidade estimada | Recomendação ilustrativa |
 |---|---|
 | Até 10% | Aprovação recomendada |
 | Acima de 10% até 35% | Revisão manual |
 | Acima de 35% | Recusa recomendada |
 
-Há ainda regras de revisão relacionadas à relação valor/renda e ao histórico de inadimplência. **A decisão final permanece humana.**
+Regras adicionais podem encaminhar para revisão quando a relação valor/renda ultrapassa o limite demonstrativo ou existe histórico anterior de inadimplência. **A decisão final permanece humana.**
 
-## Testes e validação
+O SHAP descreve a contribuição das variáveis para a **probabilidade da árvore não calibrada**, não para a probabilidade após Isotonic Regression. As explicações não são causais nem justificativas regulatórias automáticas.
 
-Na pasta `projects/credit-risk`:
+## Segurança e limitações
 
-```powershell
-uv run python -m pytest -q tests/
-```
+- **Uso demonstrativo local:** não expor os endpoints publicamente.
+- Não utilizar dados financeiros pessoais reais sem controles apropriados.
+- Ainda não há autenticação, autorização, auditoria persistente, rate limiting ou gestão formal de decisões humanas.
+- Validar a disponibilidade de `loan_grade` e `loan_int_rate` no momento real do scoring.
+- Revisar equidade, privacidade, estabilidade do modelo e calibração em novos dados.
+- Não carregar arquivos `.joblib` de fontes não confiáveis.
+- Os testes E2E verificam contratos e integração, não desempenho em produção, interface visual automatizada ou conformidade regulatória.
 
-**Última execução informada:** 45 testes aprovados, com um aviso de depreciação de dependência do `TestClient`. O usuário também confirmou o funcionamento local do dashboard e do fluxo integrado de scoring, decisão e SHAP.
+## Roadmap
 
-Os testes cobrem contratos, pré-processamento, isolamento treino/teste, persistência, scoring, API, políticas, explicabilidade e cliente HTTP. A aprovação da suíte não equivale a homologação para produção.
+- [x] MVP 1: Credit Scoring, Decision Engine, SHAP e Streamlit.
+- [x] Testes E2E com modelo real: **49 testes aprovados na suíte completa**.
+- [ ] CI com GitHub Actions.
+- [ ] Auditoria persistente e monitoramento básico.
+- [ ] Credit Risk Analyst Agent.
+- [ ] Fraud Intelligence.
+- [ ] Empacotamento Docker e implantação segura.
 
-## Segurança, limitações e próximos passos
+## Status
 
-**Restrições atuais:**
-
-- Executar apenas em **localhost**. Não expor os endpoints publicamente.
-- Não utilizar dados financeiros pessoais reais no MVP.
-- Não há autenticação, autorização, auditoria persistente, gestão de decisões humanas nem rate limiting.
-- Confirmar a disponibilidade de `loan_grade` e `loan_int_rate` no momento real da concessão.
-- Revisar adequação das variáveis, equidade, privacidade, calibração em novos dados e deriva do modelo.
-- Nunca carregar arquivos `.joblib` de fontes não confiáveis.
-
-**Evolução planejada:**
-
-1. Auditoria persistente e rastreabilidade das decisões.
-2. Testes de integração ponta a ponta e monitoramento.
-3. Credit Risk Analyst Agent, consultando scores, políticas e explicações por ferramentas autorizadas.
-4. Módulo Fraud Intelligence, reutilizando a infraestrutura compartilhada.
-5. Empacotamento Docker e implantação segura após revisão de requisitos.
-
-## Contexto do projeto
-
-Desenvolvido como evolução de estudos de **Credit Risk** para demonstrar práticas de engenharia de dados, Machine Learning, calibração, APIs, explicabilidade e arquitetura modular.
-
-**Status:** MVP 1 funcional e validado localmente; **não homologado para uso bancário real**.
+**MVP 1 funcional e validado localmente.** O projeto demonstra engenharia de dados, Machine Learning, calibração, APIs, explicabilidade e testes integrados. **Não está homologado para decisões reais de crédito.**
