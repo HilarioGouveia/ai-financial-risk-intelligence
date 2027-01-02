@@ -67,13 +67,13 @@ def page_fase1():
         c3.metric("Linhas Duplicadas", eda["n_duplicates"])
         c4.metric("Taxa Inadimplência", f"{eda['target_pct'][1]:.2f}%")
         st.subheader("Metadados e Valores Ausentes")
-        st.dataframe(eda["dtypes_df"], use_container_width=True, hide_index=True)
+        st.dataframe(eda["dtypes_df"], width="stretch", hide_index=True)
 
     with tab2:
         st.subheader("Estatística Descritiva — Variáveis Numéricas")
-        st.dataframe(eda["describe_num"], use_container_width=True)
+        st.dataframe(eda["describe_num"], width="stretch")
         st.subheader("Estatística Descritiva — Variáveis Categóricas")
-        st.dataframe(eda["describe_cat"], use_container_width=True)
+        st.dataframe(eda["describe_cat"], width="stretch")
 
     with tab3:
         col_g1, col_g2 = st.columns(2)
@@ -120,7 +120,7 @@ def page_fase2():
             list(silver["nulls_after_silver"].items()),
             columns=["Coluna", "Nulos Remanescentes"],
         )
-        st.dataframe(nulls_df, use_container_width=True, hide_index=True)
+        st.dataframe(nulls_df, width="stretch", hide_index=True)
         st.info(
             "Para evitar Data Leakage, a imputação pela Mediana ('person_emp_length' e 'loan_int_rate') "
             "e o IQR Clipping de 'person_income' são ajustados exclusivamente sobre a partição de Treino na Fase 4."
@@ -132,7 +132,7 @@ def page_fase2():
 
     with tab4:
         st.subheader("Amostra da Camada Silver (`data/silver/silver_credit_risk.parquet`)")
-        st.dataframe(silver["df_silver"].head(50), use_container_width=True)
+        st.dataframe(silver["df_silver"].head(50), width="stretch")
 
 
 # ==============================================================================
@@ -148,18 +148,18 @@ def page_fase3():
             "- **`score_estabilidade`:** `person_emp_length * cb_person_cred_hist_length` — indicador combinado de estabilidade profissional e histórico de crédito.\n"
             "- **`valor_por_ano_credito`:** `loan_amnt / (cb_person_cred_hist_length + 1)` — intensidade do valor solicitado em relação à maturidade creditícia."
         )
-        st.dataframe(gold["summary_stats"], use_container_width=True)
+        st.dataframe(gold["summary_stats"], width="stretch")
 
     with tab2:
         corr_df = pd.DataFrame(
             list(gold["corr_with_target"].items()),
             columns=["Feature Criada", "Correlação com loan_status"],
         )
-        st.dataframe(corr_df, use_container_width=True, hide_index=True)
+        st.dataframe(corr_df, width="stretch", hide_index=True)
 
     with tab3:
         st.subheader("Amostra da Camada Gold (`data/gold/gold_credit_risk.parquet`)")
-        st.dataframe(gold["df_gold"].head(50), use_container_width=True)
+        st.dataframe(gold["df_gold"].head(50), width="stretch")
 
 
 # ==============================================================================
@@ -185,10 +185,10 @@ def page_fase4():
         col_s1, col_s2 = st.columns(2)
         with col_s1:
             st.subheader("Entrada KNN (Com StandardScaler)")
-            st.dataframe(split_data["X_train_knn"].head(10), use_container_width=True)
+            st.dataframe(split_data["X_train_knn"].head(10), width="stretch")
         with col_s2:
             st.subheader("Entrada Árvore (Escala Original)")
-            st.dataframe(split_data["X_train_tree"].head(10), use_container_width=True)
+            st.dataframe(split_data["X_train_tree"].head(10), width="stretch")
 
 
 # ==============================================================================
@@ -201,7 +201,7 @@ def page_fase5():
     tab1, tab2, tab3 = st.tabs(["Tabela Comparativa Completa", "Curva KNN", "Curva Árvore de Decisão"])
 
     with tab1:
-        st.dataframe(results_df, use_container_width=True, hide_index=True)
+        st.dataframe(results_df, width="stretch", hide_index=True)
         st.info(
             "**Leitura do Overfitting:** Observe que na Árvore de Decisão com `max_depth=None`, o modelo atinge ~100% no treino "
             "com queda expressiva no teste (alto `Gap_Acc` e `Gap_F1`), caracterizando sobreajuste. Profundidades controladas (ex.: `max_depth=5` ou `7`) "
@@ -255,7 +255,7 @@ def page_fase6():
 
     with tab2:
         st.subheader("Comparativo Técnico e Financeiro na Base de Teste")
-        st.dataframe(eval_data["comparison_df"], use_container_width=True, hide_index=True)
+        st.dataframe(eval_data["comparison_df"], width="stretch", hide_index=True)
         st.markdown(
             "- **Falso Negativo (FN):** Cliente inadimplente classificado como seguro. Gera perda direta do capital principal ajustada pela LGD.\n"
             "- **Falso Positivo (FP):** Bom pagador classificado como risco de calote. Gera custo de oportunidade pela margem líquida não realizada."
@@ -331,7 +331,7 @@ def page_fase7():
         with col10:
             loan_int_rate = st.number_input("Taxa de Juros Anual (%)", min_value=1.0, max_value=40.0, value=10.99, step=0.25)
 
-        submitted = st.form_submit_button("Avaliar Risco de Crédito", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("Avaliar Risco de Crédito", type="primary", width="stretch")
 
     if submitted:
         if person_emp_length > (person_age - 14):
