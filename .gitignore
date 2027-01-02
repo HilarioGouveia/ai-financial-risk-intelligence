@@ -22,6 +22,15 @@ venv/
 
 # Artefatos de ML
 artifacts/
+!projects/credit-risk/artifacts/
+projects/credit-risk/artifacts/*
+!projects/credit-risk/artifacts/drift/
+projects/credit-risk/artifacts/drift/*
+!projects/credit-risk/artifacts/drift/features_t05.json
+!projects/credit-risk/artifacts/drift/baseline_t05_development_v1.json
+!projects/credit-risk/artifacts/drift/baseline_t05_development_v1_scores_r1.json
+!projects/credit-risk/artifacts/drift/baseline_t05_development_v1_governance_r1.json
+!projects/credit-risk/artifacts/drift/t131h_validation_report.json
 mlruns/
 mlartifacts/
 
