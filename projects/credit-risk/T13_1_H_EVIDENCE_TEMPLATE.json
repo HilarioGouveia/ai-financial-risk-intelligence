@@ -1,0 +1,23 @@
+{
+  "authorized_current_sample": false,
+  "sample_distinct_from_x_dev": false,
+  "feature_contract_verified": false,
+  "data_drift_executed": false,
+  "missingness_executed": false,
+  "prediction_drift_executed": false,
+  "dashboard_reviewed": false,
+  "thresholds_reviewed": false,
+  "current_sample": {
+    "source": null,
+    "authorization_reference": null,
+    "sha256": null,
+    "record_count": null,
+    "collection_period": null
+  },
+  "data_drift_result": null,
+  "missingness_result": null,
+  "prediction_drift_result": null,
+  "threshold_justification": null,
+  "test_log_sha256": null,
+  "git_commit": null
+}

@@ -132,3 +132,19 @@ class CreditScoringService:
             threshold=self.threshold,
             input_features=clean,
         )
+
+    def predict_probabilities(self, frame: pd.DataFrame):
+        """Return calibrated T05 probabilities for an ordered feature batch."""
+        if not isinstance(frame, pd.DataFrame) or frame.empty:
+            raise InputValidationError('Lote de scoring deve ser um DataFrame não vazio.')
+        features = list(NUMERIC_COLS) + list(CATEGORICAL_COLS)
+        if list(frame.columns) != features:
+            raise InputValidationError('Features do lote devem corresponder ao contrato T05 em ordem.')
+        self.load()
+        probabilities = self._model.predict_proba(frame.loc[:, features])
+        if getattr(probabilities, 'shape', None) != (len(frame), 2):
+            raise ModelUnavailableError('Saída do modelo deve ter formato (n, 2).')
+        values = probabilities[:, 1]
+        if any(not math.isfinite(float(value)) or not 0 <= float(value) <= 1 for value in values):
+            raise ModelUnavailableError('Probabilidade inválida retornada pelo modelo.')
+        return values

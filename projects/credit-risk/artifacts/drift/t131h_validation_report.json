@@ -1,0 +1,40 @@
+{
+  "baseline_id": "credit-risk-t05-development-v1-scores-r1-governance-r1",
+  "baseline_status": "pending_validation",
+  "checks": {
+    "authorized_current_sample": false,
+    "sample_distinct_from_x_dev": false,
+    "feature_contract_verified": true,
+    "data_drift_executed": false,
+    "missingness_executed": false,
+    "prediction_drift_executed": false,
+    "dashboard_reviewed": false,
+    "thresholds_reviewed": false,
+    "sample_provenance_complete": false,
+    "test_evidence_present": false,
+    "threshold_justification_present": false,
+    "data_drift_result_present": false,
+    "prediction_drift_result_present": false,
+    "missingness_result_present": false
+  },
+  "complete": false,
+  "decision": "deferred",
+  "human_approval": false,
+  "missing_checks": [
+    "authorized_current_sample",
+    "sample_distinct_from_x_dev",
+    "data_drift_executed",
+    "missingness_executed",
+    "prediction_drift_executed",
+    "dashboard_reviewed",
+    "thresholds_reviewed",
+    "sample_provenance_complete",
+    "test_evidence_present",
+    "threshold_justification_present",
+    "data_drift_result_present",
+    "prediction_drift_result_present",
+    "missingness_result_present"
+  ],
+  "baseline_manifest_sha256": "84c3b03a857d4fcf43fd3c79374de3c318ae9a2a0e1690361a55a3892a0f280a",
+  "evidence_sha256": "10cdf86ec783561737d51c383fbbab9c634ba24544b301146679d2f0c9416a84"
+}

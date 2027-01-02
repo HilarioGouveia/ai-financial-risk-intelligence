@@ -1,0 +1,39 @@
+{
+  "authorized_current_sample": false,
+  "sample_distinct_from_x_dev": false,
+  "feature_contract_verified": true,
+  "data_drift_executed": false,
+  "missingness_executed": false,
+  "prediction_drift_executed": false,
+  "dashboard_reviewed": false,
+  "thresholds_reviewed": false,
+  "current_sample": {
+    "source": null,
+    "authorization_reference": null,
+    "sha256": null,
+    "record_count": null,
+    "collection_period": null
+  },
+  "data_drift_result": null,
+  "missingness_result": null,
+  "prediction_drift_result": null,
+  "threshold_justification": null,
+  "test_log_sha256": "14588a2f738f891de6969b4b65553a41b269b1fd34981a0c68d5d0f8c5cbdeee",
+  "git_commit": null,
+  "supporting_context": {
+    "baseline_id": "credit-risk-t05-development-v1-scores-r1-governance-r1",
+    "reference_partition": "X_dev",
+    "reference_record_count": 25927,
+    "reference_feature_count": 11,
+    "model_version": "credit-risk-t05-isotonic-candidate",
+    "independent_from_training": false,
+    "scores_in_sample": true,
+    "full_suite_result": "115 passed in 19.37s",
+    "feature_contract_sha256": "1086ca4a90edb1dd103fe3c2b56c6eb83b8e9ed6338fb86e153fb1efddf27a1b",
+    "baseline_status": "pending_validation",
+    "human_approval": false,
+    "decision": "deferred",
+    "current_sample_unavailable": true,
+    "upstream_dataset_version": "unknown"
+  }
+}

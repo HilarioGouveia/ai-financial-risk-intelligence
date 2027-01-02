@@ -1,0 +1,324 @@
+{
+  "baseline_id": "credit-risk-t05-development-v1-scores-r1",
+  "baseline_version": "1.0.0",
+  "model_version": "credit-risk-t05-isotonic-candidate",
+  "reference_partition": "X_dev",
+  "reference_type": "development_population",
+  "independent_from_training": false,
+  "scores_in_sample": true,
+  "sample_size": 25927,
+  "feature_count": 11,
+  "feature_names": [
+    "person_age",
+    "person_income",
+    "person_emp_length",
+    "loan_amnt",
+    "loan_int_rate",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "person_home_ownership",
+    "loan_intent",
+    "loan_grade",
+    "cb_person_default_on_file"
+  ],
+  "dataset_sha256": "eaa3008dc06b1193eaff1c56dffbcf71119401c21760bb48f953d374f93d881b",
+  "features_contract_sha256": "1086ca4a90edb1dd103fe3c2b56c6eb83b8e9ed6338fb86e153fb1efddf27a1b",
+  "score_provenance": null,
+  "score_status": "t05_inference_executed_pending_artifact_review",
+  "psi_warning_threshold": 0.1,
+  "psi_alert_threshold": 0.25,
+  "status": "pending_validation",
+  "validation_checks": {
+    "origin_documented": false,
+    "partition_verified": false,
+    "t05_artifact_identity_verified": false,
+    "t05_scores_reproduced": true,
+    "thresholds_approved": false
+  },
+  "generated_at_utc": "2027-01-02T01:42:02.395462+00:00",
+  "statistics": {
+    "features": {
+      "person_age": {
+        "kind": "numeric",
+        "missing": 0,
+        "count": 25927,
+        "edges": [
+          "-inf",
+          22.0,
+          23.0,
+          24.0,
+          25.0,
+          26.0,
+          27.0,
+          29.0,
+          32.0,
+          36.0,
+          "inf"
+        ],
+        "counts": [
+          983,
+          2929,
+          3116,
+          2811,
+          2415,
+          1963,
+          3142,
+          3332,
+          2514,
+          2722
+        ]
+      },
+      "person_income": {
+        "kind": "numeric",
+        "missing": 0,
+        "count": 25927,
+        "edges": [
+          "-inf",
+          28647.600000000002,
+          35000.0,
+          42000.0,
+          48996.0,
+          55000.0,
+          63000.0,
+          73000.0,
+          86000.0,
+          110000.0,
+          "inf"
+        ],
+        "counts": [
+          2593,
+          2335,
+          2760,
+          2670,
+          2310,
+          2802,
+          2632,
+          2624,
+          2458,
+          2743
+        ]
+      },
+      "person_emp_length": {
+        "kind": "numeric",
+        "missing": 721,
+        "count": 25206,
+        "edges": [
+          "-inf",
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          8.0,
+          10.0,
+          "inf"
+        ],
+        "counts": [
+          3266,
+          2287,
+          3083,
+          2754,
+          2313,
+          2353,
+          3867,
+          2420,
+          2863
+        ]
+      },
+      "loan_amnt": {
+        "kind": "numeric",
+        "missing": 0,
+        "count": 25927,
+        "edges": [
+          "-inf",
+          3000.0,
+          4400.0,
+          5400.0,
+          6800.0,
+          8000.0,
+          10000.0,
+          12000.0,
+          14500.0,
+          19000.0,
+          "inf"
+        ],
+        "counts": [
+          2340,
+          2812,
+          2562,
+          2650,
+          1847,
+          2781,
+          2974,
+          2743,
+          2577,
+          2641
+        ]
+      },
+      "loan_int_rate": {
+        "kind": "numeric",
+        "missing": 2469,
+        "count": 23458,
+        "edges": [
+          "-inf",
+          6.91,
+          7.51,
+          8.9,
+          10.25,
+          10.99,
+          11.86,
+          12.87,
+          13.92,
+          15.31,
+          "inf"
+        ],
+        "counts": [
+          2314,
+          1858,
+          2849,
+          2337,
+          1912,
+          2696,
+          2344,
+          2376,
+          2424,
+          2348
+        ]
+      },
+      "loan_percent_income": {
+        "kind": "numeric",
+        "missing": 0,
+        "count": 25927,
+        "edges": [
+          "-inf",
+          0.05,
+          0.08,
+          0.1,
+          0.12,
+          0.15,
+          0.18,
+          0.21,
+          0.25,
+          0.32,
+          "inf"
+        ],
+        "counts": [
+          1817,
+          3053,
+          2223,
+          2345,
+          3217,
+          2869,
+          2393,
+          2424,
+          2857,
+          2729
+        ]
+      },
+      "cb_person_cred_hist_length": {
+        "kind": "numeric",
+        "missing": 0,
+        "count": 25927,
+        "edges": [
+          "-inf",
+          3.0,
+          4.0,
+          5.0,
+          7.0,
+          9.0,
+          11.0,
+          "inf"
+        ],
+        "counts": [
+          4766,
+          4727,
+          4724,
+          2945,
+          3071,
+          2972,
+          2722
+        ]
+      },
+      "person_home_ownership": {
+        "kind": "categorical",
+        "missing": 0,
+        "count": 25927,
+        "counts": {
+          "MORTGAGE": 10688,
+          "OTHER": 79,
+          "OWN": 2032,
+          "RENT": 13128
+        }
+      },
+      "loan_intent": {
+        "kind": "categorical",
+        "missing": 0,
+        "count": 25927,
+        "counts": {
+          "DEBTCONSOLIDATION": 4149,
+          "EDUCATION": 5109,
+          "HOMEIMPROVEMENT": 2856,
+          "MEDICAL": 4860,
+          "PERSONAL": 4384,
+          "VENTURE": 4569
+        }
+      },
+      "loan_grade": {
+        "kind": "categorical",
+        "missing": 0,
+        "count": 25927,
+        "counts": {
+          "A": 8568,
+          "B": 8344,
+          "C": 5113,
+          "D": 2894,
+          "E": 770,
+          "F": 191,
+          "G": 47
+        }
+      },
+      "cb_person_default_on_file": {
+        "kind": "categorical",
+        "missing": 0,
+        "count": 25927,
+        "counts": {
+          "N": 21342,
+          "Y": 4585
+        }
+      }
+    },
+    "calibrated_scores": {
+      "count": 25927,
+      "edges": [
+        0.0,
+        0.1,
+        0.2,
+        0.30000000000000004,
+        0.4,
+        0.5,
+        0.6000000000000001,
+        0.7000000000000001,
+        0.8,
+        0.9,
+        1.0
+      ],
+      "counts": [
+        14636,
+        5874,
+        1164,
+        259,
+        32,
+        35,
+        0,
+        198,
+        44,
+        3685
+      ]
+    }
+  },
+  "parent_baseline_id": "credit-risk-t05-development-v1",
+  "model_artifact_sha256": "a2e61bf852e98b4ae20147cf9e129ab3f3ebfd02a92abdacec934a8b84b3f165",
+  "model_artifact_path": "artifacts\\t05\\t05_calibrated_pipeline.joblib",
+  "inference_callable": "src.credit_baseline_t05_scores:predict_t05_real"
+}
